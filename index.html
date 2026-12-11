@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Seru 3 Mode — Avatar, Kuis & Streak</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app-container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Top Profile & Streak Bar */
+    .topbar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .profile-info h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .profile-info p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stats-pill-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main 3-Mode Navigation */
+    .main-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .mode-tab {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-tab span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .mode-tab:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .mode-tab.active span {
+      color: #e0e7ff;
+    }
+
+    /* Card Sections */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2, h3 {
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    /* Mode 1: Avatar Customizer */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .text-input:focus, .select-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 10px;
+    }
+
+    .avatar-option {
+      height: 64px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-size: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .avatar-option:hover {
+      transform: scale(1.05);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--primary);
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .color-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .color-swatch.selected {
+      border-color: #0f172a;
+      transform: scale(1.12);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
+    /* Mode 2: Quiz Category Selection */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .category-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .category-card:hover {
+      border-color: var(--primary);
+      background: #fff;
+      transform: translateY(-2px);
+    }
+
+    .category-card.selected {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .category-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .category-card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .sub-filter-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    /* Quiz Gameplay */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tag {
+      background: #eef2ff;
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .arabic-text {
+      font-size: 1.55rem;
+      line-height: 2.1;
+      text-align: right;
+      direction: rtl;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #7f1d1d;
+      font-weight: 700;
+    }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.ok {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.no {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Mode 3: Streak & Scores */
+    .streak-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .summary-box .num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .summary-box .label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .main-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Bar: Avatar + Streak -->
+    <header class="topbar">
+      <div class="profile-badge">
+        <div id="topAvatar" class="avatar-circle">😎</div>
+        <div class="profile-info">
+          <h2 id="topName">Pemain Hebat</h2>
+          <p id="topTitle">Penjelajah Kuis</p>
+        </div>
+      </div>
+      <div class="stats-pill-group">
+        <div class="stat-pill">🔥 Streak: <span id="topStreak">0</span></div>
+        <div class="stat-pill">🏆 Best Streak: <span id="topBestStreak">0</span></div>
+        <div class="stat-pill">⭐ Skor Tertinggi: <span id="topHighScore">0</span></div>
+      </div>
+    </header>
+
+    <!-- 3 Main Modes Navigation -->
+    <nav class="main-nav">
+      <button class="mode-tab" data-mode="avatar" onclick="switchMode('avatar')">
+        1. Mode Avatar
+        <span>Atur profil & karaktermu</span>
+      </button>
+      <button class="mode-tab active" data-mode="quiz" onclick="switchMode('quiz')">
+        2. Mode Kuis
+        <span>Al-Qur'an, Umum & Hiburan</span>
+      </button>
+      <button class="mode-tab" data-mode="streak" onclick="switchMode('streak')">
+        3. Streak & Skor
+        <span>Runtunan & riwayat nilai</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODE 1: AVATAR ==================== -->
+    <section id="mode-avatar" class="card hidden">
+      <h1>🎭 Mode 1: Pengaturan Avatar</h1>
+      <p class="subtitle">Sesuaikan nama, avatar, dan warna profil yang akan tampil selama bermain kuis.</p>
+
+      <div class="form-group">
+        <label for="inputName">Nama Panggilan</label>
+        <input id="inputName" type="text" class="text-input" maxlength="24" placeholder="Masukkan namamu..." />
+      </div>
+
+      <div class="form-group">
+        <label for="inputBio">Gelar / Status Singkat</label>
+        <input id="inputBio" type="text" class="text-input" maxlength="40" placeholder="Contoh: Pejuang Streak Al-Qur'an" />
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Avatar</label>
+        <div id="avatarGrid" class="avatar-grid"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Warna Latar Avatar</label>
+        <div id="colorRow" class="color-row"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="saveAvatarProfile()">💾 Simpan Avatar</button>
+    </section>
+
+    <!-- ==================== MODE 2: KUIS ==================== -->
+    <section id="mode-quiz" class="card">
+      <div id="quizSetupView">
+        <h1>🧠 Mode 2: Pilih Materi Kuis</h1>
+        <p class="subtitle">Pilih salah satu dari 3 kategori utama di bawah ini lalu mulai kuis.</p>
+
+        <div class="category-grid">
+          <div class="category-card selected" data-cat="quran" onclick="selectCategory('quran')">
+            <h3>📖 1. Materi Al-Qur'an</h3>
+            <p>Sambung Surat, Sambung Ayat, Tebak Surat, dan Tebak Arti Surat.</p>
+          </div>
+          <div class="category-card" data-cat="umum" onclick="selectCategory('umum')">
+            <h3>🎓 2. Soal Umum</h3>
+            <p>Matematika, IPA, IPS, B. Indonesia & Pendidikan Pancasila (SD, SMP, SMA).</p>
+          </div>
+          <div class="category-card" data-cat="hiburan" onclick="selectCategory('hiburan')">
+            <h3>😄 3. Soal Hiburan</h3>
+            <p>Tebak-tebakan lucu, receh, dan soal santai untuk bikin senyum.</p>
+          </div>
+        </div>
+
+        <!-- Sub-filter Al-Qur'an -->
+        <div id="filter-quran" class="sub-filter-panel">
+          <h3>Pengaturan Materi Al-Qur'an</h3>
+          <div class="filter-grid" style="margin-top: 10px;">
+            <div>
+              <label for="quranSubtype">Jenis Soal Al-Qur'an</label>
+              <select id="quranSubtype" class="select-input">
+                <option value="all">Semua Jenis Soal Al-Qur'an</option>
+                <option value="sambung-surat">Sambung Surat</option>
+                <option value="sambung-ayat">Sambung Ayat</option>
+                <option value="tebak-surat">Tebak Surat</option>
+                <option value="tebak-arti">Tebak Arti Surat</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-filter Umum -->
+        <div id="filter-umum" class="sub-filter-panel hidden">
+          <h3>Pengaturan Soal Umum</h3>
+          <div class="filter-grid" style="margin-top: 10px;">
+            <div>
+              <label for="umumJenjang">Jenjang Pendidikan</label>
+              <select id="umumJenjang" class="select-input">
+                <option value="ALL">Semua Jenjang (SD / SMP / SMA)</option>
+                <option value="SD">SD</option>
+                <option value="SMP">SMP</option>
+                <option value="SMA">SMA</option>
+              </select>
+            </div>
+            <div>
+              <label for="umumMapel">Mata Pelajaran</label>
+              <select id="umumMapel" class="select-input">
+                <option value="ALL">Semua Mapel</option>
+                <option value="Matematika">Matematika</option>
+                <option value="IPA">IPA</option>
+                <option value="IPS">IPS</option>
+                <option value="B. Indonesia">B. Indonesia</option>
+                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-filter Hiburan -->
+        <div id="filter-hiburan" class="sub-filter-panel hidden">
+          <h3>Pengaturan Soal Hiburan</h3>
+          <p style="font-size: 0.88rem; color: var(--muted); margin-top: 6px;">
+            Santai dulu! Jawab tebak-tebakan lucu dan kumpulkan bonus streak.
+          </p>
+        </div>
+
+        <button class="btn btn-primary" onclick="startQuiz()">🚀 Mulai Kuis Sekarang</button>
+      </div>
+
+      <!-- Quiz Active Gameplay View -->
+      <div id="quizPlayView" class="hidden">
+        <div class="quiz-meta">
+          <div>
+            <span id="qBadge" class="tag">Kategori</span>
+            <span id="qCounter" style="margin-left: 8px;">Soal 1 / 5</span>
+          </div>
+          <div>
+            <span>Skor Sesi: <strong id="sessionScore">0</strong></span>
+            <span style="margin-left: 12px;">🔥 Streak: <strong id="liveStreak">0</strong></span>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <div id="qArabic" class="arabic-text hidden"></div>
+          <div id="qText" class="question-text">Pertanyaan muncul di sini</div>
+        </div>
+
+        <div id="optionsList" class="options-list"></div>
+
+        <div id="feedbackBox" class="feedback-box hidden"></div>
+
+        <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-outline" onclick="quitToSetup()">← Kembali ke Pilihan</button>
+          <button id="nextBtn" class="btn btn-primary hidden" onclick="nextQuestion()">Soal Berikutnya →</button>
+        </div>
+      </div>
+
+      <!-- Quiz Result View -->
+      <div id="quizResultView" class="hidden" style="text-align: center; padding: 12px 0;">
+        <h2>🎉 Kuis Selesai!</h2>
+        <p class="subtitle" id="resultSubtitle">Kerja bagus menyelesaikan sesi kuis.</p>
+
+        <div class="streak-summary-grid">
+          <div class="summary-box">
+            <div class="label">Skor Sesi Ini</div>
+            <div class="num" id="finalSessionScore">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Jawaban Benar</div>
+            <div class="num" id="finalCorrectCount">0/0</div>
+          </div>
+          <div class="summary-box">
+            <div class="label">Streak Saat Ini</div>
+            <div class="num" id="finalCurrentStreak">0</div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="startQuiz()">🔄 Main Lagi</button>
+          <button class="btn btn-outline" onclick="quitToSetup()">Pilih Materi Lain</button>
+          <button class="btn btn-outline" onclick="switchMode('streak')">Lihat Riwayat Skor</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 3: STREAK & SKOR ==================== -->
+    <section id="mode-streak" class="card hidden">
+      <h1>🔥 Mode 3: Streak & Riwayat Skor</h1>
+      <p class="subtitle">Pantau runtunan jawaban benar (streak), rekor tertinggi, dan daftar skor yang pernah dicapai.</p>
+
+      <div class="streak-summary-grid">
+        <div class="summary-box">
+          <div class="label">Current Streak</div>
+          <div class="num" id="m3CurrentStreak">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="label">Best Streak</div>
+          <div class="num" id="m3BestStreak">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="label">Skor Tertinggi</div>
+          <div class="num" id="m3HighScore">0</div>
+        </div>
+        <div class="summary-box">
+          <div class="label">Total Kuis Selesai</div>
+          <div class="num" id="m3TotalPlays">0</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+        <h3>Riwayat Skor Tercapai</h3>
+        <button class="btn btn-danger" onclick="resetScoresHistory()">🗑️ Hapus Riwayat</button>
+      </div>
+
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Pemain</th>
+              <th>Kategori / Detail</th>
+              <th>Benar</th>
+              <th>Skor</th>
+            </tr>
+          </thead>
+          <tbody id="scoreHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Tersimpan!</div>
+
+  <script>
+    // ==================== BANK SOAL ====================
+    const QUESTION_BANK = {
+      quran: [
+        // Sambung Surat
+        {
+          subtype: "sambung-surat",
+          label: "Al-Qur'an • Sambung Surat",
+          question: "Setelah QS. Ad-Duha (93), surat berikutnya dalam urutan Mushaf adalah...",
+          options: ["QS. Al-Insyirah (Asy-Syarh)", "QS. At-Tin", "QS. Al-Qadr", "QS. Al-Fajr"],
+          answer: 0,
+          explanation: "Urutannya: Ad-Duha (93) → Al-Insyirah (94) → At-Tin (95)."
+        },
+        {
+          subtype: "sambung-surat",
+          label: "Al-Qur'an • Sambung Surat",
+          question: "Setelah QS. Al-Ma'un (107), surat berikutnya adalah...",
+          options: ["QS. Al-Kautsar", "QS. Al-Kafirun", "QS. An-Nasr", "QS. Al-Lahab"],
+          answer: 0,
+          explanation: "Setelah Al-Ma'un (107) adalah QS. Al-Kautsar (108)."
+        },
+        {
+          subtype: "sambung-surat",
+          label: "Al-Qur'an • Sambung Surat",
+          question: "Setelah QS. An-Nasr (110), surat berikutnya adalah...",
+          options: ["QS. Al-Ikhlas", "QS. Al-Lahab (Al-Masad)", "QS. Al-Falaq", "QS. Al-Kafirun"],
+          answer: 1,
+          explanation: "Setelah An-Nasr (110) adalah QS. Al-Lahab (111)."
+        },
+
+        // Sambung Ayat
+        {
+          subtype: "sambung-ayat",
+          label: "Al-Qur'an • Sambung Ayat",
+          arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ ...",
+          question: "Lanjutan ayat ke-3 dari QS. Al-Ikhlas adalah...",
+          options: [
+            "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+            "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+            "مِنْ شَرِّ مَا خَلَقَ",
+            "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"
+          ],
+          answer: 0,
+          explanation: "Ayat ke-3 QS. Al-Ikhlas berbunyi: لَمْ يَلِدْ وَلَمْ يُولَدْ (Lam yalid wa lam yulad)."
+        },
+        {
+          subtype: "sambung-ayat",
+          label: "Al-Qur'an • Sambung Ayat",
+          arabic: "وَالضُّحَىٰ ۝ وَاللَّيْلِ إِذَا سَجَىٰ ۝ ...",
+          question: "Lanjutan ayat ke-3 dari QS. Ad-Duha adalah...",
+          options: [
+            "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ",
+            "فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ",
+            "وَلَلْآخِرَةُ خَيْرٌ لَكَ مِنَ الْأُولَىٰ",
+            "أَلَمْ يَجِدْكَ يَتِيمًا فَآوَىٰ"
+          ],
+          answer: 0,
+          explanation: "Ayat ke-3 QS. Ad-Duha adalah: مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ."
+        },
+        {
+          subtype: "sambung-ayat",
+          label: "Al-Qur'an • Sambung Ayat",
+          arabic: "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ ...",
+          question: "Lanjutan ayat ke-3 dari QS. Al-Kautsar adalah...",
+          options: [
+            "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ",
+            "لَكُمْ دِينُكُمْ وَلِيَ دِينِ",
+            "فَإِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ",
+            "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ"
+          ],
+          answer: 0,
+          explanation: "Ayat terakhir QS. Al-Kautsar adalah: إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ."
+        },
+
+        // Tebak Surat
+        {
+          subtype: "tebak-surat",
+          label: "Al-Qur'an • Tebak Surat",
+          arabic: "وَالْعَصْرِ ۝ إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ",
+          question: "Potongan ayat tersebut berasal dari surat...",
+          options: ["QS. Al-'Asr", "QS. Al-Humazah", "QS. Al-Fil", "QS. Quraisy"],
+          answer: 0,
+          explanation: "Ayat pembuka tersebut adalah awal QS. Al-'Asr (Demi masa)."
+        },
+        {
+          subtype: "tebak-surat",
+          label: "Al-Qur'an • Tebak Surat",
+          arabic: "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ",
+          question: "Ayat pertama di atas terdapat pada surat...",
+          options: ["QS. Al-Fiil", "QS. Al-Qari'ah", "QS. At-Takasur", "QS. Al-Ma'un"],
+          answer: 0,
+          explanation: "Ayat tersebut adalah ayat pertama QS. Al-Fiil yang mengisahkan pasukan bergajah."
+        },
+
+        // Tebak Arti Surat
+        {
+          subtype: "tebak-arti",
+          label: "Al-Qur'an • Tebak Arti Surat",
+          question: "Apa arti dari nama surat 'Al-Falaq'?",
+          options: ["Waktu Subuh", "Manusia", "Kemenangan", "Nikmat yang Banyak"],
+          answer: 0,
+          explanation: "Al-Falaq berarti 'Waktu Subuh' (atau fajar yang menyingsing)."
+        },
+        {
+          subtype: "tebak-arti",
+          label: "Al-Qur'an • Tebak Arti Surat",
+          question: "Apa arti dari nama surat 'At-Tiin'?",
+          options: ["Buah Tin", "Hari Kiamat", "Lebah", "Semut"],
+          answer: 0,
+          explanation: "At-Tiin berarti 'Buah Tin'."
+        }
+      ],
+
+      umum: [
+        // SD
+        {
+          jenjang: "SD",
+          mapel: "Matematika",
+          label: "Umum • SD • Matematika",
+          question: "Hasil dari 24 + 18 × 2 adalah...",
+          options: ["60", "84", "42", "54"],
+          answer: 0,
+          explanation: "Perkalian dikerjakan dulu: 18 × 2 = 36, lalu 24 + 36 = 60."
+        },
+        {
+          jenjang: "SD",
+          mapel: "IPA",
+          label: "Umum • SD • IPA",
+          question: "Bagian tumbuhan yang berfungsi menyerap air dan zat hara dari tanah adalah...",
+          options: ["Akar", "Daun", "Bunga", "Buah"],
+          answer: 0,
+          explanation: "Akar menyerap air dan mineral dari dalam tanah."
+        },
+        {
+          jenjang: "SD",
+          mapel: "IPS",
+          label: "Umum • SD • IPS",
+          question: "Proklamasi Kemerdekaan Indonesia dibacakan pada tanggal...",
+          options: ["17 Agustus 1945", "1 Juni 1945", "28 Oktober 1928", "20 Mei 1908"],
+          answer: 0,
+          explanation: "Proklamasi dibacakan pada 17 Agustus 1945 oleh Ir. Soekarno didampingi Drs. Moh. Hatta."
+        },
+        {
+          jenjang: "SD",
+          mapel: "B. Indonesia",
+          label: "Umum • SD • B. Indonesia",
+          question: "Kata yang memiliki arti sama (sinonim) dengan 'pintar' adalah...",
+          options: ["Pandai", "Bodoh", "Malas", "Lambat"],
+          answer: 0,
+          explanation: "Sinonim dari pintar antara lain pandai atau cerdas."
+        },
+        {
+          jenjang: "SD",
+          mapel: "Pendidikan Pancasila",
+          label: "Umum • SD • Pendidikan Pancasila",
+          question: "Lambang sila ke-2 Pancasila adalah...",
+          options: ["Rantai", "Bintang", "Pohon Beringin", "Padi dan Kapas"],
+          answer: 0,
+          explanation: "Sila ke-2 dilambangkan dengan rantai bermata bulat dan persegi."
+        },
+
+        // SMP
+        {
+          jenjang: "SMP",
+          mapel: "Matematika",
+          label: "Umum • SMP • Matematika",
+          question: "Jika 3x + 5 = 20, maka nilai x adalah...",
+          options: ["5", "15", "3", "7"],
+          answer: 0,
+          explanation: "3x = 20 - 5 = 15, sehingga x = 15 / 3 = 5."
+        },
+        {
+          jenjang: "SMP",
+          mapel: "IPA",
+          label: "Umum • SMP • IPA",
+          question: "Organel sel tempat berlangsungnya respirasi seluler (penghasil energi ATP) adalah...",
+          options: ["Mitokondria", "Ribosom", "Lisosom", "Vakuola"],
+          answer: 0,
+          explanation: "Mitokondria sering disebut sebagai 'powerhouse' penghasil energi sel."
+        },
+        {
+          jenjang: "SMP",
+          mapel: "IPS",
+          label: "Umum • SMP • IPS",
+          question: "Angin muson barat yang bertiup sekitar bulan Oktober–April di Indonesia umumnya membawa...",
+          options: ["Musim hujan", "Musim kemarau", "Badai salju", "Musim gugur"],
+          answer: 0,
+          explanation: "Angin muson barat melewati samudra luas sehingga membawa banyak uap air (musim hujan)."
+        },
+        {
+          jenjang: "SMP",
+          mapel: "B. Indonesia",
+          label: "Umum • SMP • B. Indonesia",
+          question: "Majas yang melebih-lebihkan suatu kenyataan disebut majas...",
+          options: ["Hiperbola", "Personifikasi", "Metafora", "Litotes"],
+          answer: 0,
+          explanation: "Hiperbola adalah majas yang menyatakan sesuatu secara berlebihan."
+        },
+        {
+          jenjang: "SMP",
+          mapel: "Pendidikan Pancasila",
+          label: "Umum • SMP • Pendidikan Pancasila",
+          question: "Sidang BPUPKI yang pertama membahas tentang...",
+          options: ["Dasar negara", "Pemilihan presiden", "Pembagian provinsi", "Lagu kebangsaan"],
+          answer: 0,
+          explanation: "Sidang pertama BPUPKI (29 Mei – 1 Juni 1945) membahas rumusan dasar negara."
+        },
+
+        // SMA
+        {
+          jenjang: "SMA",
+          mapel: "Matematika",
+          label: "Umum • SMA • Matematika",
+          question: "Turunan pertama dari f(x) = 4x³ adalah...",
+          options: ["12x²", "4x²", "12x³", "7x²"],
+          answer: 0,
+          explanation: "Dengan aturan pangkat: d/dx (4x³) = 4 × 3x^(3-1) = 12x²."
+        },
+        {
+          jenjang: "SMA",
+          mapel: "IPA",
+          label: "Umum • SMA • IPA",
+          question: "Hukum II Newton menyatakan bahwa percepatan benda berbanding lurus dengan gaya total dan berbanding terbalik dengan...",
+          options: ["Massa benda", "Kecepatan cahaya", "Volume benda", "Tekanan udara"],
+          answer: 0,
+          explanation: "Rumusnya ΣF = m · a, sehingga a = ΣF / m."
+        },
+        {
+          jenjang: "SMA",
+          mapel: "IPS",
+          label: "Umum • SMA • IPS",
+          question: "Dalam ekonomi, kondisi ketika permintaan barang melebihi penawaran pada tingkat harga tertentu cenderung memicu...",
+          options: ["Kenaikan harga", "Penurunan harga drastis", "Deflasi berat", "Hilangnya uang"],
+          answer: 0,
+          explanation: "Permintaan tinggi dibanding pasokan mendorong tekanan kenaikan harga."
+        },
+        {
+          jenjang: "SMA",
+          mapel: "B. Indonesia",
+          label: "Umum • SMA • B. Indonesia",
+          question: "Kalimat utama yang terletak di akhir paragraf disebut paragraf...",
+          options: ["Induktif", "Deduktif", "Naratif", "Persuasif"],
+          answer: 0,
+          explanation: "Paragraf induktif diawali kalimat penjelas dan diakhiri simpulan/kalimat utama."
+        },
+        {
+          jenjang: "SMA",
+          mapel: "Pendidikan Pancasila",
+          label: "Umum • SMA • Pendidikan Pancasila",
+          question: "Prinsip checks and balances dalam sistem ketatanegaraan bertujuan untuk...",
+          options: [
+            "Mencegah pemusatan kekuasaan pada satu lembaga",
+            "Menghapuskan pemilu",
+            "Menyatukan seluruh pengadilan di bawah eksekutif",
+            "Menghilangkan hak warga negara"
+          ],
+          answer: 0,
+          explanation: "Checks and balances memastikan antarlembaga negara saling mengawasi dan mengimbangi."
+        }
+      ],
+
+      hiburan: [
+        {
+          label: "Hiburan • Tebakan Lucu",
+          question: "Hewan apa yang bikin bingung?",
+          options: ["Gajah (gak jelas arahnya)", "Kucing (kucari-cari piring)", "Ayam (ayo makan)", "Kuda (kurang dahsyat)"],
+          answer: 0,
+          explanation: "Wkwk! Gajah = gak jelas arahnya!"
+        },
+        {
+          label: "Hiburan • Tebakan Lucu",
+          question: "Makanan apa yang paling penyabar?",
+          options: ["Tahu (tahu diri)", "Bakso", "Nasi goreng", "Kerupuk"],
+          answer: 0,
+          explanation: "Tahu... tahu diri kalau sering digoreng!"
+        },
+        {
+          label: "Hiburan • Tebakan Lucu",
+          question: "Gajah naik becak kelihatan apanya?",
+          options: ["Kelihatan bohongnya lah!", "Kelihatan rodanya", "Kelihatan gantengnya", "Kelihatan ekornya"],
+          answer: 0,
+          explanation: "Mana ada gajah muat naik becak, ya kelihatan bohongnya!"
+        },
+        {
+          label: "Hiburan • Tebakan Lucu",
+          question: "Buah apa yang selalu rame?",
+          options: ["Semangka (semakin banyak keluarga)", "Apel", "Pisang", "Jeruk"],
+          answer: 0,
+          explanation: "Semangka = semakin banyak keluarga!"
+        },
+        {
+          label: "Hiburan • Tebakan Lucu",
+          question: "Kopi apa yang bisa bikin ketawa?",
+          options: ["Kopilih dia daripada aku", "Kopi susu", "Kopi hitam", "Kopi tubruk"],
+          answer: 0,
+          explanation: "Bukan ketawa sih, agak nyesek dikit ya 😄"
+        }
+      ]
+    };
+
+    // ==================== STATE & STORAGE ====================
+    const AVATARS = ["😎", "🧕", "🥷", "🐱", "🐼", "🦊", "🚀", "🎓", "🌟", "🦁"];
+    const COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#ef4444"];
+
+    const STORAGE_KEY = "kuis_3_mode_state_v1";
+
+    const defaultState = {
+      profile: {
+        name: "Pemain Hebat",
+        bio: "Penjelajah Kuis",
+        avatar: "😎",
+        color: "#4f46e5"
+      },
+      currentStreak: 0,
+      bestStreak: 0,
+      highScore: 0,
+      totalPlays: 0,
+      history: []
+    };
+
+    let state = loadState();
+    let selectedCategory = "quran";
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let sessionScore = 0;
+    let sessionCorrect = 0;
+    let answeredCurrent = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          profile: {
+            ...defaultState.profile,
+            ...(parsed.profile || {})
+          }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // ==================== RENDER TOP & STREAK UI ====================
+    function renderGlobalStats() {
+      const topAvatar = document.getElementById("topAvatar");
+      topAvatar.textContent = state.profile.avatar;
+      topAvatar.style.background = state.profile.color;
+
+      document.getElementById("topName").textContent = state.profile.name || "Pemain Hebat";
+      document.getElementById("topTitle").textContent = state.profile.bio || "Penjelajah Kuis";
+
+      document.getElementById("topStreak").textContent = state.currentStreak;
+      document.getElementById("topBestStreak").textContent = state.bestStreak;
+      document.getElementById("topHighScore").textContent = state.highScore;
+
+      // Mode 3 summary
+      document.getElementById("m3CurrentStreak").textContent = state.currentStreak;
+      document.getElementById("m3BestStreak").textContent = state.bestStreak;
+      document.getElementById("m3HighScore").textContent = state.highScore;
+      document.getElementById("m3TotalPlays").textContent = state.totalPlays;
+
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById("scoreHistoryBody");
+      if (!state.history.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--muted);">Belum ada riwayat skor. Yuk mainkan kuis di Mode 2!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.history
+        .map(item => `
+          <tr>
+            <td>${item.date}</td>
+            <td>${escapeHtml(item.player)}</td>
+            <td>${escapeHtml(item.detail)}</td>
+            <td>${item.correct}/${item.total}</td>
+            <td><strong>${item.score}</strong></td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ==================== MODE SWITCHING ====================
+    function switchMode(mode) {
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+
+      document.getElementById("mode-avatar").classList.toggle("hidden", mode !== "avatar");
+      document.getElementById("mode-quiz").classList.toggle("hidden", mode !== "quiz");
+      document.getElementById("mode-streak").classList.toggle("hidden", mode !== "streak");
+
+      if (mode === "avatar") {
+        initAvatarForm();
+      } else if (mode === "streak") {
+        renderGlobalStats();
+      }
+    }
+
+    // ==================== MODE 1: AVATAR ====================
+    function initAvatarForm() {
+      document.getElementById("inputName").value = state.profile.name;
+      document.getElementById("inputBio").value = state.profile.bio;
+
+      const avatarGrid = document.getElementById("avatarGrid");
+      avatarGrid.innerHTML = "";
+      AVATARS.forEach(av => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-option" + (state.profile.avatar === av ? " selected" : "");
+        btn.textContent = av;
+        btn.onclick = () => {
+          state.profile.avatar = av;
+          initAvatarForm();
+          renderGlobalStats();
+        };
+        avatarGrid.appendChild(btn);
+      });
+
+      const colorRow = document.getElementById("colorRow");
+      colorRow.innerHTML = "";
+      COLORS.forEach(col => {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "color-swatch" + (state.profile.color === col ? " selected" : "");
+        sw.style.background = col;
+        sw.onclick = () => {
+          state.profile.color = col;
+          initAvatarForm();
+          renderGlobalStats();
+        };
+        colorRow.appendChild(sw);
+      });
+    }
+
+    function saveAvatarProfile() {
+      const nameVal = document.getElementById("inputName").value.trim();
+      const bioVal = document.getElementById("inputBio").value.trim();
+      state.profile.name = nameVal || "Pemain Hebat";
+      state.profile.bio = bioVal || "Penjelajah Kuis";
+      saveState();
+      renderGlobalStats();
+      showToast("Profil & avatar berhasil disimpan!");
+    }
+
+    // ==================== MODE 2: KUIS ====================
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll(".category-card").forEach(card => {
+        card.classList.toggle("selected", card.dataset.cat === cat);
+      });
+
+      document.getElementById("filter-quran").classList.toggle("hidden", cat !== "quran");
+      document.getElementById("filter-umum").classList.toggle("hidden", cat !== "umum");
+      document.getElementById("filter-hiburan").classList.toggle("hidden", cat !== "hiburan");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestionSet() {
+      if (selectedCategory === "quran") {
+        const sub = document.getElementById("quranSubtype").value;
+        let pool = QUESTION_BANK.quran;
+        if (sub !== "all") {
+          pool = pool.filter(q => q.subtype === sub);
+        }
+        return shuffleArray(pool).slice(0, 5);
+      }
+
+      if (selectedCategory === "umum") {
+        const jenjang = document.getElementById("umumJenjang").value;
+        const mapel = document.getElementById("umumMapel").value;
+        let pool = QUESTION_BANK.umum;
+
+        if (jenjang !== "ALL") {
+          pool = pool.filter(q => q.jenjang === jenjang);
+        }
+        if (mapel !== "ALL") {
+          pool = pool.filter(q => q.mapel === mapel);
+        }
+        if (!pool.length) {
+          pool = QUESTION_BANK.umum;
+        }
+        return shuffleArray(pool).slice(0, 5);
+      }
+
+      return shuffleArray(QUESTION_BANK.hiburan).slice(0, 5);
+    }
+
+    function startQuiz() {
+      activeQuestions = buildQuestionSet();
+      if (!activeQuestions.length) {
+        showToast("Tidak ada soal untuk filter ini.");
+        return;
+      }
+
+      currentIndex = 0;
+      sessionScore = 0;
+      sessionCorrect = 0;
+
+      document.getElementById("quizSetupView").classList.add("hidden");
+      document.getElementById("quizResultView").classList.add("hidden");
+      document.getElementById("quizPlayView").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = activeQuestions[currentIndex];
+
+      document.getElementById("qBadge").textContent = q.label;
+      document.getElementById("qCounter").textContent = `Soal ${currentIndex + 1} / ${activeQuestions.length}`;
+      document.getElementById("sessionScore").textContent = sessionScore;
+      document.getElementById("liveStreak").textContent = state.currentStreak;
+
+      const arabicEl = document.getElementById("qArabic");
+      if (q.arabic) {
+        arabicEl.textContent = q.arabic;
+        arabicEl.classList.remove("hidden");
+      } else {
+        arabicEl.classList.add("hidden");
+      }
+
+      document.getElementById("qText").textContent = q.question;
+
+      const optionsList = document.getElementById("optionsList");
+      optionsList.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        btn.onclick = () => checkAnswer(idx, btn);
+        optionsList.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedbackBox");
+      fb.classList.add("hidden");
+      fb.textContent = "";
+
+      document.getElementById("nextBtn").classList.add("hidden");
+    }
+
+    function checkAnswer(chosenIdx, clickedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      const q = activeQuestions[currentIndex];
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach(b => (b.disabled = true));
+
+      const fb = document.getElementById("feedbackBox");
+      fb.classList.remove("hidden");
+
+      if (chosenIdx === q.answer) {
+        clickedBtn.classList.add("correct");
+        sessionCorrect += 1;
+        state.currentStreak += 1;
+        if (state.currentStreak > state.bestStreak) {
+          state.bestStreak = state.currentStreak;
+        }
+        // Bonus poin berdasarkan streak
+        const earned = 20 + Math.min(state.currentStreak * 5, 30);
+        sessionScore += earned;
+
+        fb.className = "feedback-box ok";
+        fb.innerHTML = `<strong>✅ Benar! (+${earned} poin)</strong><br>${escapeHtml(q.explanation)}`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        allBtns[q.answer].classList.add("correct");
+        state.currentStreak = 0;
+
+        fb.className = "feedback-box no";
+        fb.innerHTML = `<strong>❌ Kurang tepat! Streak reset ke 0.</strong><br>${escapeHtml(q.explanation)}`;
+      }
+
+      if (sessionScore > state.highScore) {
+        state.highScore = sessionScore;
+      }
+
+      document.getElementById("sessionScore").textContent = sessionScore;
+      document.getElementById("liveStreak").textContent = state.currentStreak;
+      saveState();
+      renderGlobalStats();
+
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.textContent = currentIndex === activeQuestions.length - 1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById("quizPlayView").classList.add("hidden");
+      document.getElementById("quizResultView").classList.remove("hidden");
+
+      state.totalPlays += 1;
+      if (sessionScore > state.highScore) {
+        state.highScore = sessionScore;
+      }
+
+      let detailText = "Hiburan";
+      if (selectedCategory === "quran") {
+        detailText = `Al-Qur'an (${document.getElementById("quranSubtype").selectedOptions[0].text})`;
+      } else if (selectedCategory === "umum") {
+        const j = document.getElementById("umumJenjang").value;
+        const m = document.getElementById("umumMapel").value;
+        detailText = `Umum (${j} • ${m})`;
+      }
+
+      const now = new Date();
+      const formattedDate = now.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      state.history.unshift({
+        date: formattedDate,
+        player: `${state.profile.avatar} ${state.profile.name}`,
+        detail: detailText,
+        correct: sessionCorrect,
+        total: activeQuestions.length,
+        score: sessionScore
+      });
+
+      if (state.history.length > 30) {
+        state.history = state.history.slice(0, 30);
+      }
+
+      saveState();
+      renderGlobalStats();
+
+      document.getElementById("finalSessionScore").textContent = sessionScore;
+      document.getElementById("finalCorrectCount").textContent = `${sessionCorrect}/${activeQuestions.length}`;
+      document.getElementById("finalCurrentStreak").textContent = state.currentStreak;
+      document.getElementById("resultSubtitle").textContent =
+        `Bagus sekali, ${state.profile.name}! Skor kamu sudah tercatat di Mode 3.`;
+    }
+
+    function quitToSetup() {
+      document.getElementById("quizPlayView").classList.add("hidden");
+      document.getElementById("quizResultView").classList.add("hidden");
+      document.getElementById("quizSetupView").classList.remove("hidden");
+    }
+
+    // ==================== MODE 3 ACTIONS ====================
+    function resetScoresHistory() {
+      if (!confirm("Yakin ingin menghapus seluruh riwayat skor dan mereset streak?")) return;
+      state.currentStreak = 0;
+      state.bestStreak = 0;
+      state.highScore = 0;
+      state.totalPlays = 0;
+      state.history = [];
+      saveState();
+      renderGlobalStats();
+      showToast("Riwayat skor & streak telah direset.");
+    }
+
+    // ==================== INIT ====================
+    initAvatarForm();
+    renderGlobalStats();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semua Tombol Bisa Diklik</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #f4f4f9;
+      gap: 20px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      background-color: #007bff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background-color: #0056b3;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    #status {
+      font-size: 18px;
+      color: #333;
+      padding: 10px 20px;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="button-group">
+    <button class="btn" data-aksi="Simpan">Simpan</button>
+    <button class="btn" data-aksi="Edit">Edit</button>
+    <button class="btn" data-aksi="Hapus">Hapus</button>
+    <button class="btn" data-aksi="Bagikan">Bagikan</button>
+  </div>
+
+  <div id="status">Belum ada tombol yang diklik.</div>
+
+  <script>
+    // Mengambil semua elemen dengan class "btn"
+    const semuaTombol = document.querySelectorAll('.btn');
+    const statusText = document.getElementById('status');
+
+    // Memberikan event listener "click" ke setiap tombol
+    semuaTombol.forEach((tombol) => {
+      tombol.addEventListener('click', () => {
+        const namaAksi = tombol.getAttribute('data-aksi');
+        statusText.textContent = `Anda mengklik tombol: ${namaAksi}`;
+        
+        // Contoh logika berbeda untuk tiap tombol
+        if (namaAksi === 'Hapus') {
+          alert('Data berhasil dihapus!');
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
